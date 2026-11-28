@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "HomeTab Household Expenses",
+  "short_name": "HomeTab",
+  "description": "Private household expense and reimbursement tracker",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f7f2",
+  "theme_color": "#285a46",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
