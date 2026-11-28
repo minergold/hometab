@@ -1,4 +1,4 @@
-const CACHE = 'hometab-shell-v4';
+const CACHE = 'hometab-shell-v5';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './core.mjs'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)));
