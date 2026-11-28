@@ -26,10 +26,10 @@
       body.keyboard-open .modal .field label{font-size:12px}
       body.keyboard-open .modal .field input,body.keyboard-open .modal .field select,body.keyboard-open .modal .field textarea{padding:8px 10px;min-height:38px}
       body.keyboard-open .modal .amount-input{font-size:21px!important}
-      body.keyboard-open #notesField{display:none}
       body.keyboard-open .modal-buttons{position:sticky;bottom:-7px;margin-top:6px;padding:6px 0 calc(6px + env(safe-area-inset-bottom));background:var(--paper)}
       body.keyboard-open .modal-buttons button{padding:10px 12px}
     }
+    .app-version{grid-column:1/-1;text-align:center;color:var(--muted);font-size:10px;line-height:1;padding-top:2px}
   </style>
 </head>
 <body>
@@ -52,7 +52,7 @@
       <section class="screen" id="settingsScreen"><div class="eyebrow">Your app</div><h1>Settings & backup</h1><div class="settings-card"><h2>Categories</h2><p class="note">Each category includes examples to clarify what belongs there. You can add categories, edit examples, or remove categories. Existing expenses keep their original category label.</p><div id="categoryChips"></div><div class="field"><label for="newCategory">New category</label><input id="newCategory" placeholder="e.g. Pet care" maxlength="32"></div><div class="field"><label for="newCategoryExample">Examples <span class="muted">(optional)</span></label><input id="newCategoryExample" placeholder="e.g. Food, litter, vet visits" maxlength="100"></div><button class="secondary full" id="addCategoryButton">Add category</button></div><div class="settings-card"><h2>Backup & restore</h2><p class="note">Your records are saved only in this browser on this phone. Create a backup regularly and share it to Gmail to keep a copy.</p><button class="primary full" id="backupButton">Create & share backup</button><button class="secondary full" id="restoreButton" style="margin-top:9px">Restore from backup file</button><input id="restoreInput" type="file" accept="application/json,.json" hidden><div class="note" style="margin-top:10px">The backup is a JSON file. On Android, choose Gmail from the share menu and email it to yourself.</div></div><div class="settings-card"><h2>About this app</h2><p class="note">HomeTab works offline after it has been opened once. No account, cloud database, or payment information is used. Clearing your browser data can erase records, so keep a backup.</p><div class="note" id="storageInfo"></div></div></section>
     </main>
   </div>
-  <nav class="nav" aria-label="Main navigation"><button class="active" data-screen="homeScreen"><span>⌂</span>Home</button><button data-screen="expensesScreen"><span>☷</span>Expenses</button><button data-screen="reviewScreen"><span>✓</span>Review</button><button data-screen="reportsScreen"><span>▥</span>Reports</button></nav>
+  <nav class="nav" aria-label="Main navigation"><button class="active" data-screen="homeScreen"><span>⌂</span>Home</button><button data-screen="expensesScreen"><span>☷</span>Expenses</button><button data-screen="reviewScreen"><span>✓</span>Review</button><button data-screen="reportsScreen"><span>▥</span>Reports</button><span class="app-version" id="appVersion" aria-label="App version"></span></nav>
   <div class="modal-backdrop" id="expenseModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="expenseModalTitle"><div class="modal-head"><h2 id="expenseModalTitle">Add expense</h2><button class="modal-close" id="closeExpenseModal" aria-label="Close">×</button></div><form id="expenseForm"><input type="hidden" id="expenseId"><div class="field"><label for="amount">Amount</label><input class="amount-input" id="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="₹ 0.00" required></div><div class="field"><label for="description">What was it for?</label><input id="description" maxlength="90" placeholder="e.g. Weekly groceries" required></div><div class="row"><div class="field" style="flex:1"><label for="category">Category</label><select id="category" required></select><div class="note" id="categoryExample"></div></div><div class="field" style="flex:1"><label for="date">Date</label><input id="date" type="date" required></div></div><div class="field" id="notesField"><label for="notes">Notes <span class="muted">(optional)</span></label><textarea id="notes" maxlength="240" placeholder="Store, payment method, or anything to remember"></textarea></div><div class="modal-buttons"><button type="button" class="secondary" id="cancelExpense">Cancel</button><button type="submit" class="primary">Save expense</button></div></form></div></div>
   <div class="modal-backdrop" id="rejectModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="rejectTitle"><div class="modal-head"><h2 id="rejectTitle">Reject this expense?</h2><button class="modal-close" id="closeRejectModal" aria-label="Close">×</button></div><div class="muted small" id="rejectExpenseSummary"></div><div class="field"><label for="rejectReason">Reason <span class="muted">(optional)</span></label><textarea id="rejectReason" maxlength="240" placeholder="Add a note so it’s clear later"></textarea></div><div class="modal-buttons"><button class="secondary" id="cancelReject">Go back</button><button class="danger" id="confirmReject">Reject expense</button></div></div></div>
   <div class="toast" id="toast" role="status"></div>
@@ -60,8 +60,10 @@
     import { loadData, nowIST, normalizeExpense as normalizedExpense, formatIST, sumExpenses, isInRange, reviewTotals, approveExpense, rejectExpense, markApprovedPaid, makeExpense, addCategory, removeCategory, makeBackup, mergeBackup } from './core.mjs';
     (()=>{
       'use strict';
+      const APP_VERSION='1.1.0';
       const KEY='hometab-data-v1';
       const $=id=>document.getElementById(id);
+      $('appVersion').textContent=`v${APP_VERSION}`;
       const todayISO=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
       const currentMonth=()=>todayISO().slice(0,7);
       const fmt=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(Number(n)||0);
